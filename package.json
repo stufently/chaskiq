@@ -151,6 +151,8 @@
     "path": "path-browserify"
   },
   "resolutions": {
+    "**/request/form-data": "^2.5.4",
+    "**/@cypress/request/form-data": "^2.5.4",
     "prosemirror-model": "1.25.13",
     "prosemirror-view": "1.43.0"
   },

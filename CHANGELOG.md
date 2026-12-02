@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02 — Dependency security updates
+
+- Update graphql and concurrent-ruby to fix CVE-2025-27407 and CVE-2026-54906.
+- Use the existing Axios 1.21.1 for the editor and patched form-data releases
+  for both Axios and the legacy request clients (CVE-2025-7783).
+
 ## 2026-11-23 — Slack Block Kit test hardening
 
 - Payloads spec validates exact scheme/host/port in stub_http; new edge-cases
