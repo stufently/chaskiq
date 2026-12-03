@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Cypress browser tests
+
+- Update Cypress to 16.5.0 and drop its removed timeout and video upload
+  settings. The Rails browser tests continue to run with local fixtures.
+
 ## 2026-12-03 — Invitation browser compatibility
 
 - Use the updated 9.x invitation URL parser to keep sign-in working in
