@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — Frontend dependency security updates
+
+- Update the React 17 chart packages, invitation URL parser, fetch polyfill
+  and editor dependencies. Refresh compatible lockfile ranges for browser
+  and build dependencies. Remove the unused legacy nivo and cssnext packages.
+
 ## 2026-12-03 — JavaScript build dependency security updates
 
 - Update Babel traverse, cross-spawn, Handlebars and loader-utils in the
