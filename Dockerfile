@@ -32,9 +32,6 @@ ENV LANG=C.UTF-8 BUNDLE_JOBS=4 BUNDLE_RETRY=3
 RUN gem update --system && \
     gem install bundler:$BUNDLER_VERSION
 
-# Change permissions for GEM_HOME
-RUN chmod -R 777 $GEM_HOME
-
 # Add docker user
 RUN adduser --disabled-password --gecos "" docker && adduser docker staff
 
@@ -46,7 +43,8 @@ RUN chown -R docker:docker /usr/src/app
 WORKDIR /tmp
 COPY Gemfile Gemfile.lock /tmp/
 COPY vendor/php_serialize/ /tmp/vendor/php_serialize/
-RUN bundle install -j ${BUNDLE_JOBS} --retry ${BUNDLE_RETRY}
+RUN bundle install -j ${BUNDLE_JOBS} --retry ${BUNDLE_RETRY} \
+    && chmod -R go-w "$GEM_HOME"
 # Clean up APT when done
 RUN apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* && \
     truncate -s 0 /var/log/*log

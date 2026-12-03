@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Production gem permissions
+
+- Make installed gems read-only for the application user after Bundler
+  finishes installing them in the production image.
+
 ## 2026-12-03 — Build tooling dependency fixes
 
 - Update the legacy Lerna project reader and pin patched versions for its
