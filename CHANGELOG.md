@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Invitation browser compatibility
+
+- Use the updated 9.x invitation URL parser to keep sign-in working in
+  the Chromium version bundled with the project’s Cypress runner.
+
 ## 2026-12-03 — Production gem permissions
 
 - Make installed gems read-only for the application user after Bundler
