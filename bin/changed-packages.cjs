@@ -5,8 +5,10 @@ const { Project } = require('@lerna/project');
 const project = new Project(process.cwd());
 const packages = project.getPackagesSync();
 const graph = new PackageGraph(packages);
-const changed = collectUpdates(packages, graph, { cwd: project.rootPath }, project.config);
+const { command = {} } = project.config;
+const options = { ...project.config, ...command.publish, ...command.version, ...command.changed };
+const changed = collectUpdates(packages, graph, { cwd: project.rootPath }, options);
 
 for (const { pkg } of changed) {
-  if (!pkg.private) console.log(pkg.name);
+  if (options.all || !pkg.private) console.log(pkg.name);
 }

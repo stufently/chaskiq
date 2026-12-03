@@ -8,7 +8,8 @@
 ## 2026-12-03 — Changed workspace builds
 
 - Use Lerna’s change collector and package graph for workspace builds,
-  including dependent packages. Drop the unused publishing CLI.
+  including dependent packages and command-specific change filters. Drop
+  the unused publishing CLI.
 
 ## 2026-12-03 — Workspace source maps
 
