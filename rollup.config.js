@@ -3,7 +3,6 @@ import minimist from 'minimist'
 import { getPackages } from '@lerna/project'
 import filterPackages from '@lerna/filter-packages'
 import batchPackages from '@lerna/batch-packages'
-import sourcemaps from 'rollup-plugin-sourcemaps'
 import typescript from 'rollup-plugin-typescript2'
 import resolve from '@rollup/plugin-node-resolve'
 import commonjs from '@rollup/plugin-commonjs'
@@ -48,7 +47,6 @@ async function build(commandLineArgs) {
 
     const basePlugins = [
 			image(),
-      sourcemaps(),
       resolve(),
 			css(),
 			json(),

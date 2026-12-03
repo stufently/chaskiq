@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03 — Workspace source maps
+
+- Generate source maps for workspace sources with Rollup directly.
+
 ## 2026-12-03 — Cypress browser tests
 
 - Update Cypress to 16.5.0 and drop its removed timeout and video upload
