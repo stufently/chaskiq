@@ -68,7 +68,7 @@ gem "friendly_id", "~> 5.2"
 gem "groupdate"
 gem "pg_search"
 gem "phonelib"
-gem "ransack"
+gem "ransack", "~> 4.4", ">= 4.4.2"
 
 gem "searchkick"
 
@@ -112,7 +112,7 @@ gem "active_importer"
 gem "faraday", ">= 2.14.1"
 gem "http"
 gem "net-http", ">= 0.4.0"
-gem "roo", "~> 2.8", ">= 2.8.3", git: "https://github.com/roo-rb/roo.git"
+gem "roo", "~> 3.0"
 gem "ruby-oembed"
 
 gem "mustache"

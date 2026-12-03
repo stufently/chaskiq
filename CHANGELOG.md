@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Import, search and serialization dependencies
+
+- Update rubyzip and its Roo spreadsheet reader, msgpack, css_parser and
+  Ransack to resolve advisories in the import, cache, mail and search paths.
+
 ## 2026-12-03 — Parser and WebSocket dependency updates
 
 - Update addressable to 2.10.0, crass to 1.0.9, rexml to 3.4.4 and
