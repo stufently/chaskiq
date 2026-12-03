@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — GraphQL security update
+
+- Update graphql-ruby to 2.6.16. Direct mutation specs now use the same
+  query context class as the application.
+
 ## 2026-12-02 — Dependency security updates
 
 - Update graphql and concurrent-ruby to fix CVE-2025-27407 and CVE-2026-54906.

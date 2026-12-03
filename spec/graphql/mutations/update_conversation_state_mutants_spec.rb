@@ -9,7 +9,7 @@ RSpec.describe Mutations::Conversations::UpdateState do
   let(:conversation) { app.conversations.create!(main_participant: user) }
   let(:request) { ActionDispatch::TestRequest.create("REMOTE_ADDR" => "203.0.113.12") }
   let(:mutation) do
-    described_class.new(object: nil, field: nil, context: { current_user: agent, request: request })
+    graphql_mutation(described_class, current_user: agent, request: request)
   end
 
   before do

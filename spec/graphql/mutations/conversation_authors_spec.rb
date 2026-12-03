@@ -14,13 +14,10 @@ RSpec.describe "Conversation author mutations" do
   describe Mutations::Conversations::InsertComment do
     it "sets the author to the app_user from context" do
       conversation = app.conversations.create(main_participant: app_user)
-      mutation = described_class.new(
-        object: nil,
-        field: nil,
-        context: {
-          current_user: nil,
-          get_app_user: -> { app_user }
-        }
+      mutation = graphql_mutation(
+        described_class,
+        current_user: nil,
+        get_app_user: -> { app_user }
       )
 
       serialized = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "test" }] }] }.to_json
@@ -36,13 +33,10 @@ RSpec.describe "Conversation author mutations" do
 
   describe Mutations::Conversations::StartConversation do
     it "sets the main_participant from the app_user context" do
-      mutation = described_class.new(
-        object: nil,
-        field: nil,
-        context: {
-          current_user: nil,
-          get_app_user: -> { app_user }
-        }
+      mutation = graphql_mutation(
+        described_class,
+        current_user: nil,
+        get_app_user: -> { app_user }
       )
 
       serialized = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "hello" }] }] }.to_json
@@ -61,13 +55,10 @@ RSpec.describe "Conversation author mutations" do
 
   describe Mutations::Apps::CreateApp do
     it "creates an app owned by the agent" do
-      mutation = described_class.new(
-        object: nil,
-        field: nil,
-        context: {
-          current_user: agent,
-          request: ActionDispatch::TestRequest.create
-        }
+      mutation = graphql_mutation(
+        described_class,
+        current_user: agent,
+        request: ActionDispatch::TestRequest.create
       )
 
       result = mutation.resolve(

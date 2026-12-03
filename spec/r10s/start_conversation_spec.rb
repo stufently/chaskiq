@@ -12,14 +12,11 @@ RSpec.describe Mutations::Conversations::StartConversation do
   end
 
   def build_mutation(current_user:, get_app_user: nil, request: nil)
-    described_class.new(
-      object: nil,
-      field: nil,
-      context: {
-        current_user: current_user,
-        get_app_user: get_app_user || -> {},
-        request: request || ActionDispatch::TestRequest.create
-      }
+    graphql_mutation(
+      described_class,
+      current_user: current_user,
+      get_app_user: get_app_user || -> {},
+      request: request || ActionDispatch::TestRequest.create
     )
   end
 

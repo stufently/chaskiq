@@ -14,7 +14,7 @@ RSpec.describe Mutations::CreateUrlUpload do
     WebMock.disable!
   end
 
-  subject(:mutation) { described_class.new(object: nil, context: {}, field: nil) }
+  subject(:mutation) { graphql_mutation(described_class) }
 
   it "rejects a private URL before making any request" do
     url = "https://internal.example.com/file.png"

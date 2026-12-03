@@ -14,7 +14,7 @@ RSpec.describe "Conversation and app mutations" do
   describe Mutations::Conversations::InsertComment do
     it "persists the supplied text, stripped HTML, and serialized content" do
       conversation = app.conversations.create!(main_participant: user)
-      mutation = described_class.new(object: nil, field: nil, context: user_context)
+      mutation = graphql_mutation(described_class, **user_context)
 
       result = mutation.resolve(app_key: app.key, id: conversation.key, message: message)
 
@@ -26,7 +26,7 @@ RSpec.describe "Conversation and app mutations" do
 
   describe Mutations::Conversations::StartConversation do
     it "persists the supplied conversation subject" do
-      mutation = described_class.new(object: nil, field: nil, context: user_context)
+      mutation = graphql_mutation(described_class, **user_context)
 
       result = mutation.resolve(
         app_key: app.key,
@@ -44,11 +44,7 @@ RSpec.describe "Conversation and app mutations" do
   describe Mutations::Apps::CreateApp do
     let(:agent) { app.add_agent({ email: "agent@example.com" }).agent }
     let(:mutation) do
-      described_class.new(
-        object: nil,
-        field: nil,
-        context: { current_user: agent, request: ActionDispatch::TestRequest.create }
-      )
+      graphql_mutation(described_class, current_user: agent, request: ActionDispatch::TestRequest.create)
     end
 
     [nil, "new"].each do |operation|

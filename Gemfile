@@ -52,7 +52,7 @@ gem "redis-objects", "~> 1.5"
 gem "action_policy-graphql", "~> 0.4"
 gem "goldiloader"
 gem "graphiql-rails", ">= 1.10.0", group: :development
-gem "graphql", "~> 2.1"
+gem "graphql", "~> 2.6", ">= 2.6.16"
 
 gem "nokogiri", force_ruby_platform: true
 

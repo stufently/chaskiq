@@ -7,6 +7,11 @@ def graphql_query(type)
   GraphQL::TestClient.query(type)
 end
 
+def graphql_mutation(mutation_class, **values)
+  context = GraphQL::Query.new(ChaskiqSchema, "{ __typename }", context: values).context
+  mutation_class.new(object: nil, field: nil, context: context)
+end
+
 def graphql_post(data)
   post :execute, body: data.to_json, as: :json, xhr: true
 end
