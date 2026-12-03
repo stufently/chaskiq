@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Cypress Cloud credentials
+
+- Read the Cypress recording key from the CI environment. The upstream
+  recording step uses the CYPRESS_RECORD_KEY Actions secret.
+
 ## 2026-12-03 — Changed workspace builds
 
 - Use Lerna’s change collector and package graph for workspace builds,

@@ -93,6 +93,7 @@ jobs:
         if: github.repository == 'chaskiq/chaskiq' && steps.appstore.outputs.present == 'true'
         env:
           CHASKIQ_APPSTORE_TOKEN: ${{ secrets.CHASKIQ_APPSTORE_TOKEN }}
+          CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
         run: |
           sudo apt-get update -qq
           sudo apt-get -yqq install libpq-dev curl
