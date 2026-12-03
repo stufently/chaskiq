@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — Build tooling dependency fixes
+
+- Update the legacy Lerna project reader and pin patched versions for its
+  CLI tar dependency, the ESLint file cache and its external editor helper.
+  Declare the Babel 6 runtime imported by the emoji picker.
+
 ## 2026-12-03 — Frontend dependency security updates
 
 - Update the React 17 chart packages, invitation URL parser, fetch polyfill
