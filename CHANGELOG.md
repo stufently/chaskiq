@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — Parser and WebSocket dependency updates
+
+- Update addressable to 2.10.0, crass to 1.0.9, rexml to 3.4.4 and
+  websocket-driver to 0.9.2 to resolve their reported vulnerabilities.
+
 ## 2026-12-03 — GraphQL security update
 
 - Update graphql-ruby to 2.6.16. Direct mutation specs now use the same
