@@ -27,7 +27,7 @@ gem "haml"
 gem "jsbundling-rails", ">= 1.2.2"
 gem "kredis", "~> 1.3"
 gem "propshaft", ">= 0.8.0"
-gem "puma", "~> 6.0"
+gem "puma", "~> 7.2", ">= 7.2.1"
 # gem "falcon"
 gem "sassc"
 gem "tailwindcss-rails"
@@ -81,16 +81,16 @@ gem "geoip"
 gem "truemail"
 
 gem "google-cloud-dialogflow", ">= 1.7.0"
-gem "twilio-ruby", "~> 5.67.0"
+gem "twilio-ruby", "~> 5.77.0"
 
 gem "jwe", "~> 1.1.1"
-gem "jwt"
+gem "jwt", "~> 2.10", ">= 2.10.3"
 
 # AUTH
 # gem 'devise-jwt', '~> 0.5.9'
 gem "devise_invitable", "~> 2.0", ">= 2.0.9"
 gem "doorkeeper", "~> 5.9.1"
-gem "oauth", "~> 0.5.5"
+gem "oauth", "~> 1.1", ">= 1.1.6"
 gem "omniauth-oauth2", ">= 1.9.0"
 
 gem "image_processing", "~> 1.12"

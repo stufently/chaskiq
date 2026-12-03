@@ -369,7 +369,8 @@ GEM
     json (2.21.2-java)
     jwe (1.1.1)
       base64
-    jwt (2.5.0)
+    jwt (2.10.3)
+      base64
     kaminari (1.2.2)
       activesupport (>= 4.1.0)
       kaminari-actionview (= 1.2.2)
@@ -438,7 +439,17 @@ GEM
     nokogiri (1.19.7)
       mini_portile2 (~> 2.8.2)
       racc (~> 1.4)
-    oauth (0.5.14)
+    oauth (1.1.9)
+      anonymous_loader (~> 0.1, >= 0.1.5)
+      auth-sanitizer (~> 0.2, >= 0.2.5)
+      base64 (~> 0.1)
+      oauth-tty (~> 1.0, >= 1.0.13)
+      snaky_hash (~> 2.0, >= 2.0.9)
+      version_gem (~> 1.1, >= 1.1.17)
+    oauth-tty (1.0.13)
+      anonymous_loader (~> 0.1, >= 0.1.3)
+      auth-sanitizer (~> 0.2, >= 0.2.3)
+      version_gem (~> 1.1, >= 1.1.14)
     oauth2 (2.1.0)
       anonymous_loader (~> 0.1, >= 0.1.5)
       auth-sanitizer (~> 0.2, >= 0.2.5)
@@ -494,9 +505,9 @@ GEM
     psych (5.1.2-java)
       jar-dependencies (>= 0.1.7)
     public_suffix (5.0.3)
-    puma (6.4.3)
+    puma (7.2.4)
       nio4r (~> 2.0)
-    puma (6.4.3-java)
+    puma (7.2.4-java)
       nio4r (~> 2.0)
     racc (1.8.1)
     racc (1.8.1-java)
@@ -692,9 +703,9 @@ GEM
     truemail (3.0.9)
       simpleidn (~> 0.2.1)
     tsort (0.2.0)
-    twilio-ruby (5.67.3)
+    twilio-ruby (5.77.0)
       faraday (>= 0.9, < 3.0)
-      jwt (>= 1.5, <= 2.5)
+      jwt (>= 1.5, < 3.0)
       nokogiri (>= 1.6, < 2.0)
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
@@ -791,7 +802,7 @@ DEPENDENCIES
   jsbundling-rails (>= 1.2.2)
   json (< 3)
   jwe (~> 1.1.1)
-  jwt
+  jwt (~> 2.10, >= 2.10.3)
   kaminari (~> 1.2)
   kredis (~> 1.3)
   listen
@@ -799,7 +810,7 @@ DEPENDENCIES
   mustache
   net-http (>= 0.4.0)
   nokogiri
-  oauth (~> 0.5.5)
+  oauth (~> 1.1, >= 1.1.6)
   omniauth-oauth2 (>= 1.9.0)
   opensearch-ruby (>= 3.1.0)
   ostruct (~> 0.6)
@@ -809,7 +820,7 @@ DEPENDENCIES
   php_serialize!
   propshaft (>= 0.8.0)
   pry
-  puma (~> 6.0)
+  puma (~> 7.2, >= 7.2.1)
   rack (~> 3.2, >= 3.2.8)
   rack-attack (~> 6.8)
   rack-cors (~> 2.0, >= 2.0.0)
@@ -842,7 +853,7 @@ DEPENDENCIES
   tailwindcss-rails
   timezone (~> 1.2)
   truemail
-  twilio-ruby (~> 5.67.0)
+  twilio-ruby (~> 5.77.0)
   tzinfo-data
   uri (~> 1.1)
   urlcrypt

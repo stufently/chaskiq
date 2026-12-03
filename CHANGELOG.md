@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 — HTTP and authentication dependencies
+
+- Update Puma to 7.2.4, OAuth to 1.1.9 and JWT to 2.10.3. Twilio Ruby
+  moves to 5.77.0 to support the patched JWT on the existing SDK major.
+
 ## 2026-12-03 — Import, search and serialization dependencies
 
 - Update rubyzip and its Roo spreadsheet reader, msgpack, css_parser and
