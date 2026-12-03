@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 — JavaScript build dependency security updates
+
+- Update Babel traverse, cross-spawn, Handlebars and loader-utils in the
+  Yarn lockfile. Upgrade Lerna to 10.1.3 to replace its old tar and
+  parse-url dependencies in the workspace tooling.
+
 ## 2026-12-03 — HTTP and authentication dependencies
 
 - Update Puma to 7.2.4, OAuth to 1.1.9 and JWT to 2.10.3. Twilio Ruby
