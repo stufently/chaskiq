@@ -19,6 +19,7 @@ module Api
         error = invalid_blob_args(args)
         return render_upload_error(error, :unprocessable_content) if error
 
+        args[:byte_size] = args[:byte_size].to_s.to_i
         ActiveStorage::Current.url_options = { host: Chaskiq::Config.fetch("HOST", nil) }
         blob = ActiveStorage::Blob.create_before_direct_upload!(**args)
         render json: direct_upload_json(blob)

@@ -4,10 +4,10 @@
 
 - `/api/v1/direct_uploads` answers HTTP 422 with a JSON `errors` body when
   `filename`, `byte_size` or `checksum` is missing or `byte_size` is not a
-  non-negative integer that fits the column, and HTTP 400 when the `blob`
-  parameter is absent or empty.
-  These requests previously failed with HTTP 500. Valid requests from the
-  Active Storage client and the messenger uploader are unchanged.
+  non-negative integer that fits the column. These requests previously
+  failed with HTTP 500. A missing or empty `blob` parameter still gets
+  HTTP 400, now with the same JSON body. Valid requests from the Active
+  Storage client and the messenger uploader are unchanged.
 
 ## 2026-12-05 — Image processing and Rack security updates
 
