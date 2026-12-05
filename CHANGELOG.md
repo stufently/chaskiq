@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-05 — Image processing and Rack security updates
+
+- Update image_processing to 2.3.0 (GHSA-jm85-wxjw-3vv5,
+  GHSA-v99p-m5vm-fqqc). Active Storage keeps using MiniMagick, which is
+  already a direct dependency; the unused ruby-vips drops out of the bundle.
+- Update Rack to 3.2.9 (GHSA-58mf-c3jj-277p and other multipart fixes).
+  Multipart requests with an unquoted `boundary` containing characters
+  outside the RFC 9110 token grammar (such as `=`, `/` or `:`) are now
+  rejected with HTTP 400; quoted boundaries are unaffected.
+
 ## 2026-12-03 — Cypress Cloud credentials
 
 - Read the Cypress recording key from the CI environment. The upstream
