@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-05 — Direct upload validation
+
+- `/api/v1/direct_uploads` answers HTTP 422 with a JSON `errors` body when
+  `filename`, `byte_size` or `checksum` is missing or `byte_size` is not a
+  non-negative integer, and HTTP 400 when the `blob` parameter is absent.
+  These requests previously failed with HTTP 500. Valid requests from the
+  Active Storage client and the messenger uploader are unchanged.
+
 ## 2026-12-05 — Image processing and Rack security updates
 
 - Update image_processing to 2.3.0 (GHSA-jm85-wxjw-3vv5,
