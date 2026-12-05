@@ -350,9 +350,7 @@ GEM
     i18n-js (4.0.1)
       glob
       i18n
-    image_processing (1.14.0)
-      mini_magick (>= 4.9.5, < 6)
-      ruby-vips (>= 2.0.17, < 3)
+    image_processing (2.3.0)
     io-console (0.7.2)
     io-console (0.7.2-java)
     irb (1.14.1)
@@ -511,7 +509,7 @@ GEM
       nio4r (~> 2.0)
     racc (1.8.1)
     racc (1.8.1-java)
-    rack (3.2.8)
+    rack (3.2.9)
     rack-attack (6.8.0)
       rack (>= 1.0, < 4)
     rack-cors (2.0.2)
@@ -646,9 +644,6 @@ GEM
     ruby-next-core (1.0.3)
     ruby-oembed (0.16.1)
     ruby-progressbar (1.13.0)
-    ruby-vips (2.3.0)
-      ffi (~> 1.12)
-      logger
     rubyzip (3.7.1)
     sassc (2.4.0)
       ffi (~> 1.9)
@@ -797,7 +792,7 @@ DEPENDENCIES
   haml
   http
   i18n-js (~> 4.0.0.alpha1)
-  image_processing (~> 1.12)
+  image_processing (~> 2.3)
   jbuilder
   jsbundling-rails (>= 1.2.2)
   json (< 3)

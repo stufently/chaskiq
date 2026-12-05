@@ -93,7 +93,7 @@ gem "doorkeeper", "~> 5.9.1"
 gem "oauth", "~> 1.1", ">= 1.1.6"
 gem "omniauth-oauth2", ">= 1.9.0"
 
-gem "image_processing", "~> 1.12"
+gem "image_processing", "~> 2.3"
 gem "sidekiq", ">= 7.2.0" # , "~> 6.5"
 # gem "sidekiq-cron"
 
