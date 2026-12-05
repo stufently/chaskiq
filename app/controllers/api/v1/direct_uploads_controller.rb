@@ -7,8 +7,8 @@ module Api
       skip_before_action :verify_authenticity_token
 
       REQUIRED_BLOB_ATTRIBUTES = %i[filename byte_size checksum].freeze
-      # byte_size is a bigint column; longer numbers overflow it
-      BYTE_SIZE_FORMAT = /\A\d{1,18}\z/
+      # byte_size is stored in a bigint column
+      MAX_BYTE_SIZE = (2**63) - 1
 
       rescue_from ActionController::ParameterMissing do |e|
         render_upload_error(e.message, :bad_request)
@@ -32,7 +32,12 @@ module Api
         missing = REQUIRED_BLOB_ATTRIBUTES.select { |key| args[key].blank? }
         return "missing blob attributes: #{missing.join(', ')}" if missing.any?
 
-        "byte_size must be a non-negative integer" unless args[:byte_size].to_s.match?(BYTE_SIZE_FORMAT)
+        "byte_size must be a non-negative integer" unless valid_byte_size?(args[:byte_size])
+      end
+
+      def valid_byte_size?(value)
+        value = value.to_s
+        value.match?(/\A\d+\z/) && value.to_i <= MAX_BYTE_SIZE
       end
 
       def render_upload_error(message, status)
