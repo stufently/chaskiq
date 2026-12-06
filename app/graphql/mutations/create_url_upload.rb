@@ -2,6 +2,8 @@
 
 module Mutations
   class CreateUrlUpload < GraphQL::Schema::Mutation
+    include DirectUploadGuard
+
     MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024
     private_constant :MAX_DOWNLOAD_BYTES
 
@@ -30,7 +32,8 @@ module Mutations
     field :direct_upload, UrlUpload, null: false
 
     def download_to_file(uri)
-      stream = MessageApis::SafeDownload.fetch(uri, max_bytes: MAX_DOWNLOAD_BYTES)
+      max_bytes = agent_upload? ? MAX_DOWNLOAD_BYTES : [DirectUploadLimit.max_bytes, MAX_DOWNLOAD_BYTES].min
+      stream = MessageApis::SafeDownload.fetch(uri, max_bytes: max_bytes)
       raise GraphQL::ExecutionError, "Unable to download the file" unless stream
 
       Tempfile.new.tap do |file|
@@ -42,6 +45,7 @@ module Mutations
     end
 
     def resolve(input:)
+      claim_anonymous_upload!
       tmp_img = download_to_file(input.url)
 
       file = ActionDispatch::Http::UploadedFile.new(

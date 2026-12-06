@@ -2,6 +2,8 @@
 
 module Mutations
   class CreateDirectUpload < GraphQL::Schema::Mutation
+    include DirectUploadGuard
+
     class CreateDirectUploadInput < GraphQL::Schema::InputObject
       description "File information required to prepare a direct upload"
       argument :filename, String, "Original file name", required: true
@@ -47,18 +49,12 @@ module Mutations
 
     private
 
-    # Agents (bearer token or CSRF-checked session on /graphql) keep uploads
-    # of any size, such as contact CSV imports. Anonymous callers and widget
-    # visitors (/api/graphql) get the shared size limit and one blob per request.
     def check_upload_allowed!(byte_size)
-      agent = context[:current_user].is_a?(Agent) && !context[:from_api]
-      error = DirectUploadLimit.byte_size_error(byte_size, limit: agent ? nil : DirectUploadLimit.max_bytes)
+      limit = agent_upload? ? nil : DirectUploadLimit.max_bytes
+      error = DirectUploadLimit.byte_size_error(byte_size, limit: limit)
       raise GraphQL::ExecutionError, error if error
-      return if agent
 
-      raise GraphQL::ExecutionError, "only one direct upload per request" if context[:direct_upload_created]
-
-      context[:direct_upload_created] = true
+      claim_anonymous_upload!
     end
   end
 end

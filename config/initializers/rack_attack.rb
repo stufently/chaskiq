@@ -28,7 +28,8 @@ end
 
 # Every request to these endpoints can create a blob record anonymously:
 # the messenger uploader, Active Storage's own route (default routes_prefix)
-# and the createDirectUpload GraphQL mutation. They share one counter.
+# and the createDirectUpload/createUrlUpload GraphQL mutations. They share
+# one counter. Paths are matched on PATH_INFO, as Rails routes them.
 module DirectUploadThrottle
   UPLOAD_PATH = %r{\A/+(?:api/+v1|rails/+active_storage)/+direct_uploads(?:\.[^/.?]+)?/*\z}
   GRAPHQL_PATH = %r{\A/+(?:api/+)?graphql(?:\.[^/.?]+)?/*\z}
@@ -38,7 +39,7 @@ module DirectUploadThrottle
   def match?(req)
     return false unless req.post?
 
-    UPLOAD_PATH.match?(req.path) || (GRAPHQL_PATH.match?(req.path) && mutation?(req))
+    UPLOAD_PATH.match?(req.path_info) || (GRAPHQL_PATH.match?(req.path_info) && mutation?(req))
   end
 
   # Parses the body with the controller's own parsers (cached in the env), so
@@ -46,7 +47,8 @@ module DirectUploadThrottle
   def mutation?(req)
     request = ActionDispatch::Request.new(req.env)
     [request.query_parameters["query"], request.request_parameters["query"]].any? do |query|
-      query.to_s.include?("createDirectUpload")
+      query = query.to_s
+      query.include?("createDirectUpload") || query.include?("createUrlUpload")
     end
   rescue StandardError
     false
