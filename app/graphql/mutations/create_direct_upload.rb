@@ -29,6 +29,8 @@ module Mutations
     field :direct_upload, DirectUpload, null: false
 
     def resolve(input:)
+      check_upload_allowed!(input[:byte_size])
+
       ActiveStorage::Current.url_options = { host: Chaskiq::Config.fetch("HOST", nil) }
       blob = ActiveStorage::Blob.create_before_direct_upload!(**input)
       {
@@ -41,6 +43,22 @@ module Mutations
           signed_blob_id: blob.signed_id
         }
       }
+    end
+
+    private
+
+    # Agents (bearer token or CSRF-checked session on /graphql) keep uploads
+    # of any size, such as contact CSV imports. Anonymous callers and widget
+    # visitors (/api/graphql) get the shared size limit and one blob per request.
+    def check_upload_allowed!(byte_size)
+      agent = context[:current_user].is_a?(Agent) && !context[:from_api]
+      error = DirectUploadLimit.byte_size_error(byte_size, limit: agent ? nil : DirectUploadLimit.max_bytes)
+      raise GraphQL::ExecutionError, error if error
+      return if agent
+
+      raise GraphQL::ExecutionError, "only one direct upload per request" if context[:direct_upload_created]
+
+      context[:direct_upload_created] = true
     end
   end
 end

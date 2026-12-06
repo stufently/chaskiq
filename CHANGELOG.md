@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-06 — Upload limit on every direct upload path
+
+- The `createDirectUpload` GraphQL mutation (`/graphql` and `/api/graphql`)
+  and Active Storage's `/rails/active_storage/direct_uploads` refuse a
+  `byte_size` above `MAX_UPLOAD_SIZE` (default 20 MB), like
+  `/api/v1/direct_uploads`. The limit lives in `DirectUploadLimit`, used by
+  all three paths. The mutation answers with a GraphQL error; the Active
+  Storage route with HTTP 422 and a JSON `errors` body.
+- Agents (bearer token or CSRF-checked session on `/graphql`) keep uploads of
+  any size through the mutation, such as contact CSV imports and large
+  attachments. Anonymous callers and messenger visitors get the limit and at
+  most one `createDirectUpload` per request (aliases no longer create several
+  blobs at once).
+- The `direct_uploads/ip` throttle (30 requests per IP in 10 minutes) now
+  counts all three paths together: GraphQL requests whose query contains
+  `createDirectUpload` and POSTs to the Active Storage route.
+
 ## 2026-12-06 — GraphQL CSRF, upload size and campaign preview access
 
 - `/graphql` accepts the agent's cookie session only with a valid CSRF

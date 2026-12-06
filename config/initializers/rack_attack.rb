@@ -26,9 +26,35 @@ Rack::Attack.throttle("logins/ip", limit: 20, period: 1.hour) do |req|
   (req.ip || req.env["REMOTE_ADDR"] || "unknown") unless grant_type == "refresh_token"
 end
 
-# Anonymous messenger uploads: each request creates a blob record.
+# Every request to these endpoints can create a blob record anonymously:
+# the messenger uploader, Active Storage's own route (default routes_prefix)
+# and the createDirectUpload GraphQL mutation. They share one counter.
+module DirectUploadThrottle
+  UPLOAD_PATH = %r{\A/+(?:api/+v1|rails/+active_storage)/+direct_uploads(?:\.[^/.?]+)?/*\z}
+  GRAPHQL_PATH = %r{\A/+(?:api/+)?graphql(?:\.[^/.?]+)?/*\z}
+
+  module_function
+
+  def match?(req)
+    return false unless req.post?
+
+    UPLOAD_PATH.match?(req.path) || (GRAPHQL_PATH.match?(req.path) && mutation?(req))
+  end
+
+  # Parses the body with the controller's own parsers (cached in the env), so
+  # both see the same query. A body Rails cannot parse never reaches a resolver.
+  def mutation?(req)
+    request = ActionDispatch::Request.new(req.env)
+    [request.query_parameters["query"], request.request_parameters["query"]].any? do |query|
+      query.to_s.include?("createDirectUpload")
+    end
+  rescue StandardError
+    false
+  end
+end
+
 Rack::Attack.throttle("direct_uploads/ip", limit: 30, period: 10.minutes) do |req|
-  next unless req.post? && %r{\A/+api/+v1/+direct_uploads(?:\.[^/.?]+)?/*\z}.match?(req.path)
+  next unless DirectUploadThrottle.match?(req)
 
   req.ip || req.env["REMOTE_ADDR"] || "unknown"
 end
