@@ -56,9 +56,16 @@ const graphql = (query, variables, callbacks, retried = false) => {
   const locale =
     current_user.lang || (window.I18n && window.I18n.defaultLocale) || 'en';
 
+  // Requests without a valid access token are authenticated by the agent's
+  // cookie session only together with the page's CSRF token.
+  const csrfToken = (
+    document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null
+  )?.content;
+
   const config = {
     authorization: `Bearer ${auth.accessToken}`,
     lang: locale,
+    ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
   };
 
   axios

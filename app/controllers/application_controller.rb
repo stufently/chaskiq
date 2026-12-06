@@ -9,10 +9,13 @@ class ApplicationController < ActionController::Base
 
   layout :layout_by_resource
 
+  # Campaign HTML for the premailer: fetched by Campaign#apply_premailer with a
+  # short-lived signed token, or viewed by an agent of the app.
   def preview
-    @app = App.find_by(key: params[:app])
+    @app = preview_app
+    return head :not_found unless @app
+
     @campaign = @app.campaigns.find(params.expect(:id))
-    # render plain: "hello"
     render "campaigns/iframe", layout: false
   end
 
@@ -109,6 +112,15 @@ class ApplicationController < ActionController::Base
     return false if lang.blank?
 
     I18n.available_locales.include?(lang.to_sym)
+  end
+
+  def preview_app
+    token = request.headers[Campaign::PREMAILER_TOKEN_HEADER]
+    if Campaign.premailer_token_valid?(token, app_key: params[:app], campaign_id: params[:id])
+      App.find_by(key: params[:app])
+    else
+      current_user&.apps&.find_by(key: params[:app])
+    end
   end
 
   def auth0_resource

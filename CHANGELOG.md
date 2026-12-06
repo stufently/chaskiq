@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-06 — GraphQL CSRF, upload size and campaign preview access
+
+- `/graphql` accepts the agent's cookie session only with a valid CSRF
+  token (`X-CSRF-Token` header or `authenticity_token` parameter); without
+  it the request gets HTTP 422 with a JSON `errors` body. Requests with a
+  valid bearer token are unchanged. An expired or revoked bearer token now
+  gets HTTP 401 (`token not valid`) instead of falling back to the cookie
+  session, so the agent client refreshes it. The agent, help center and
+  unsubscribe pages send the page's CSRF token with their GraphQL requests.
+- `/api/v1/direct_uploads` refuses a `byte_size` above `MAX_UPLOAD_SIZE`
+  bytes (default 20 MB) with HTTP 422 and is throttled to 30 requests per
+  IP in 10 minutes.
+- The campaign premailer page (`/apps/:app/premailer/:id`) is served only
+  to agents of the app or to the server's own premailer fetch, which signs
+  the request with a short-lived token. Other requests get HTTP 404.
+- The session cookie is `secure` when `HOST` uses https or in production,
+  as intended; previously only the https check applied. A production
+  deployment served over plain HTTP no longer keeps the session cookie.
+
 ## 2026-12-05 — Direct upload validation
 
 - `/api/v1/direct_uploads` answers HTTP 422 with a JSON `errors` body when

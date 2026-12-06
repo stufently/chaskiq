@@ -162,17 +162,37 @@ class Campaign < Message
     "#{host}/api/v1/apps/#{app.key}/messages/#{id}"
   end
 
+  PREMAILER_TOKEN_PURPOSE = "campaign_premailer"
+  PREMAILER_TOKEN_HEADER = "X-Premailer-Token"
+
+  def self.premailer_verifier
+    Rails.application.message_verifier(PREMAILER_TOKEN_PURPOSE)
+  end
+
+  def self.premailer_token_valid?(token, app_key:, campaign_id:)
+    return false unless token.is_a?(String) && token.present?
+
+    premailer_verifier.verified(token, purpose: PREMAILER_TOKEN_PURPOSE) == [app_key.to_s, campaign_id.to_s]
+  end
+
+  def premailer_token
+    self.class.premailer_verifier.generate(
+      [app.key.to_s, id.to_s], purpose: PREMAILER_TOKEN_PURPOSE, expires_in: 10.minutes
+    )
+  end
+
   def apply_premailer(opts = {})
     host = Rails.application.routes.default_url_options[:host]
     skip_track_image = opts[:exclude_gif] ? "exclude_gif=true" : nil
     premailer_url = ["#{host}/apps/#{app.key}/premailer/#{id}", skip_track_image].join("?")
     url = URI.parse(premailer_url)
-    update_column(:premailer, clean_inline_css(url, trusted_origin: url))
+    headers = { PREMAILER_TOKEN_HEADER => premailer_token }
+    update_column(:premailer, clean_inline_css(url, trusted_origin: url, headers: headers))
   end
 
   # will remove content blocks text
-  def clean_inline_css(url, trusted_origin: nil)
-    html = fetch_premailer_html(url.to_s, trusted_origin: trusted_origin)
+  def clean_inline_css(url, trusted_origin: nil, headers: {})
+    html = fetch_premailer_html(url.to_s, trusted_origin: trusted_origin, headers: headers)
     document = Roadie::Document.new html
     new_html = document.transform
 
@@ -189,11 +209,11 @@ class Campaign < Message
 
   # The premailer page is the app's own view: fetched with SafeDownload limits, redirects only
   # within the same origin; no page - PremailerFetchError (the job fails, as with URI.open).
-  def fetch_premailer_html(url, trusted_origin: nil)
+  def fetch_premailer_html(url, trusted_origin: nil, headers: {})
     origin = URI.parse(url)
     same_origin = ->(uri) { uri.origin.casecmp?(origin.origin) }
     body = MessageApis::SafeDownload.fetch(
-      url, allow_own_host: true, url_allowed: same_origin, trusted_origin: trusted_origin
+      url, headers: headers, allow_own_host: true, url_allowed: same_origin, trusted_origin: trusted_origin
     )
     raise PremailerFetchError, "premailer page not fetched: #{url}" unless body
 

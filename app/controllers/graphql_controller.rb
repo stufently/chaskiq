@@ -5,17 +5,14 @@ class GraphqlController < ApplicationController
 
   skip_before_action :verify_authenticity_token
   # before_action :doorkeeper_authorize!
+  before_action :verify_session_authentication
   before_action :set_host_for_local_storage
   before_action :set_locale
 
   def execute
     render json: execute_request
   rescue OauthExeption
-    render json: {
-      error: {
-        message: "token not valid"
-      }, data: {}
-    }, status: :unauthorized
+    render_token_not_valid
   rescue ActiveRecord::RecordNotFound
     render json: {
       errors: [{
@@ -51,6 +48,38 @@ class GraphqlController < ApplicationController
   end
 
   private
+
+  # A valid bearer token authenticates the request on its own. An expired or
+  # revoked one is refused instead of falling back to the agent's cookie
+  # session, so the agent client refreshes it. Without a token the cookie
+  # session is used only with a valid CSRF token (X-CSRF-Token header).
+  def verify_session_authentication
+    return if auth0_enabled?
+
+    token = doorkeeper_token
+    return if token&.accessible?
+    return render_token_not_valid if token
+    return unless request.env["warden"]&.authenticated?(:agent)
+    return if session_request_verified?
+
+    render json: {
+      errors: [{ message: "invalid CSRF token", data: {} }]
+    }, status: :unprocessable_content
+  end
+
+  def session_request_verified?
+    verified_request?
+  rescue ActionController::InvalidAuthenticityToken
+    false
+  end
+
+  def render_token_not_valid
+    render json: {
+      error: {
+        message: "token not valid"
+      }, data: {}
+    }, status: :unauthorized
+  end
 
   def execute_request
     variables = ensure_hash(params[:variables])

@@ -26,6 +26,13 @@ Rack::Attack.throttle("logins/ip", limit: 20, period: 1.hour) do |req|
   (req.ip || req.env["REMOTE_ADDR"] || "unknown") unless grant_type == "refresh_token"
 end
 
+# Anonymous messenger uploads: each request creates a blob record.
+Rack::Attack.throttle("direct_uploads/ip", limit: 30, period: 10.minutes) do |req|
+  next unless req.post? && %r{\A/+api/+v1/+direct_uploads(?:\.[^/.?]+)?/*\z}.match?(req.path)
+
+  req.ip || req.env["REMOTE_ADDR"] || "unknown"
+end
+
 ActiveSupport::Notifications.subscribe("rack.attack") do |_name, _start, _finish, _request_id, payload|
   match_type = payload.is_a?(Hash) ? payload[:request]&.env&.dig("rack.attack.match_discriminator") : nil
   Rails.logger.info("Rack::Attack throttled #{match_type}") if match_type
