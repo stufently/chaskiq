@@ -149,6 +149,11 @@ const graphql = (query, variables, callbacks, retried = false) => {
           store.dispatch(lockPage(req.response.data.error.message));
           // store.dispatch(errorMessage('server error ocurred'))
           break;
+        case 429:
+          // rack-attack throttle, such as direct_uploads/ip
+          //@ts-ignore
+          store.dispatch(errorMessage('too many requests, try again later'));
+          break;
         case 401:
           //@ts-ignore
           store.dispatch(errorMessage('session expired'));

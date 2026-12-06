@@ -37,6 +37,8 @@ RSpec.describe Mutations::CreateUrlUpload do
   end
 
   it "returns a GraphQL error when the download exceeds 100 MB" do
+    # agents keep the 100 MB limit; anonymous callers get MAX_UPLOAD_SIZE
+    mutation = graphql_mutation(described_class, current_user: Agent.create!(email: "url@example.com", password: "test-password"))
     url = "https://cdn.example.com/too-large"
     allow(MessageApis::SafeDownload).to receive(:resolve).with("cdn.example.com").and_return(["93.184.216.34"])
     stub_request(:get, url).to_return(headers: { "Content-Length" => ((100 * 1024 * 1024) + 1).to_s })
