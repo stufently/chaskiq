@@ -119,7 +119,9 @@ class ApplicationController < ActionController::Base
     if Campaign.premailer_token_valid?(token, app_key: params[:app], campaign_id: params[:id])
       App.find_by(key: params[:app])
     else
-      preview_agent&.apps&.find_by(key: params[:app])
+      agent = preview_agent
+      app = agent&.apps&.find_by(key: params[:app])
+      app if app && AppPolicy.new(app, user: agent).apply(:can_read_campaigns?)
     end
   end
 

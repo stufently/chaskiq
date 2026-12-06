@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe ApplicationController, type: :controller do
   let(:chat_app) { FactoryBot.create(:app) }
-  let(:agent) { chat_app.add_agent({ email: "agent@example.com" }).agent }
+  let(:agent) { chat_app.add_agent({ email: "agent@example.com" }, role_attrs: { role: "admin" }).agent }
 
   before { allow(controller).to receive(:preview_agent).and_return(agent) }
 
