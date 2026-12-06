@@ -6,7 +6,7 @@ RSpec.describe ApplicationController, type: :controller do
   let(:chat_app) { FactoryBot.create(:app) }
   let(:agent) { chat_app.add_agent({ email: "agent@example.com" }).agent }
 
-  before { allow(controller).to receive(:current_user).and_return(agent) }
+  before { allow(controller).to receive(:preview_agent).and_return(agent) }
 
   it "assigns @campaign from the same app" do
     campaign = FactoryBot.create(:campaign, app: chat_app, html_content: "<p>hi</p>")

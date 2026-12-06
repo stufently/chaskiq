@@ -119,8 +119,20 @@ class ApplicationController < ActionController::Base
     if Campaign.premailer_token_valid?(token, app_key: params[:app], campaign_id: params[:id])
       App.find_by(key: params[:app])
     else
-      current_user&.apps&.find_by(key: params[:app])
+      preview_agent&.apps&.find_by(key: params[:app])
     end
+  end
+
+  # The campaign editor shows the preview in an iframe, authenticated by the
+  # agent's cookie session (also in Auth0 mode). Unlike current_user a bearer
+  # token does not sign its owner into the browser session here.
+  def preview_agent
+    token = doorkeeper_token
+    return Agent.find_by(id: token.resource_owner_id) if token&.accessible?
+
+    warden.authenticate(:agent)
+  rescue StandardError
+    nil
   end
 
   def auth0_resource

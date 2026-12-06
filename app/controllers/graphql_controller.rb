@@ -59,12 +59,19 @@ class GraphqlController < ApplicationController
     token = doorkeeper_token
     return if token&.accessible?
     return render_token_not_valid if token
-    return unless request.env["warden"]&.authenticated?(:agent)
+    return unless cookie_session_agent?
     return if session_request_verified?
 
     render json: {
       errors: [{ message: "invalid CSRF token", data: {} }]
     }, status: :unprocessable_content
+  end
+
+  # The same lookup as ApplicationController#current_user falls back to.
+  def cookie_session_agent?
+    warden.authenticate(:agent).present?
+  rescue StandardError
+    false
   end
 
   def session_request_verified?

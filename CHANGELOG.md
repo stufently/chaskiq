@@ -13,8 +13,10 @@
   bytes (default 20 MB) with HTTP 422 and is throttled to 30 requests per
   IP in 10 minutes.
 - The campaign premailer page (`/apps/:app/premailer/:id`) is served only
-  to agents of the app or to the server's own premailer fetch, which signs
-  the request with a short-lived token. Other requests get HTTP 404.
+  to agents of the app (the campaign editor's preview iframe uses the
+  agent's cookie session, also with Auth0) or to the server's own premailer
+  fetch, which signs the request with a short-lived token. Other requests
+  get HTTP 404.
 - The session cookie is `secure` when `HOST` uses https or in production,
   as intended; previously only the https check applied. A production
   deployment served over plain HTTP no longer keeps the session cookie.
