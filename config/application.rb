@@ -8,6 +8,7 @@ Bundler.require(*Rails.groups)
 
 require 'URLcrypt'
 require_relative 'middleware/maintenance_mode'
+require_relative '../lib/trusted_proxies'
 
 Dotenv::Rails.load if defined?(Dotenv::Rails)
 
@@ -95,6 +96,10 @@ module Chaskiq
     config.i18n.default_locale = :en
 
     config.action_dispatch.tld_length = Chaskiq::Config.fetch('TLD_LENGTH', 1)&.to_i
+
+    # Peers allowed to set the client address via X-Forwarded-For, for
+    # Rack::Attack (request.ip) and request.remote_ip. See lib/trusted_proxies.rb.
+    config.action_dispatch.trusted_proxies = TrustedProxies.configure(Chaskiq::Config.get('TRUSTED_PROXIES'))
 
   end
 end

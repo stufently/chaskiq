@@ -17,6 +17,19 @@
   instead of HTTP 500 when the app has a `domain_url`. Apps without a
   `domain_url` (or `*`) are unchanged. A `domain_url` entry without an
   http(s) scheme no longer matches an equally schemeless `Origin` (`null`).
+- New `TRUSTED_PROXIES` setting: the peers allowed to set the client IP via
+  `X-Forwarded-For`, used by Rack::Attack (`request.ip`) and
+  `request.remote_ip`. Unset keeps the previous defaults (loopback and the
+  private ranges; this fits one reverse proxy on a private network and the
+  Heroku router). Set it to the proxy's IPs/CIDRs (comma-separated) when other
+  hosts of that private network can reach the app directly, or to `none` when
+  the app is exposed without a proxy. An invalid entry stops the boot.
+  `request.remote_ip` now ignores `X-Forwarded-For` when the request comes
+  directly from an untrusted address, as Rack already did.
+- The `direct_uploads/ip` throttle no longer counts uploads of agents on
+  `/graphql` (accessible bearer token of an agent, or the agent's session),
+  so agents behind one NAT do not get 429. Anonymous uploads and every other
+  upload path are counted as before; Auth0 sign-ins are still counted.
 
 ## 2026-12-06 — Upload limit on every direct upload path
 

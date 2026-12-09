@@ -33,6 +33,10 @@
       "description": "A secret key for verifying the integrity of signed cookies.",
       "generator": "secret"
     },
+    "TRUSTED_PROXIES": {
+      "description": "Proxies allowed to set the client IP via X-Forwarded-For (rate limits, audit logs). Empty: loopback and private ranges (fits the Heroku router). 'none': trust nobody. Or a comma-separated list of IPs/CIDRs.",
+      "required": false
+    },
     "RACK_ENV": {
       "description": "Environment for rack middleware.",
       "value": "production"

@@ -55,8 +55,56 @@ module DirectUploadThrottle
   end
 end
 
+# Agents' uploads through the agent endpoint (/graphql: the dashboard and the
+# tour editor) are not counted, so agents behind one NAT do not get 429s. The
+# check mirrors GraphqlController: a bearer token found in the database must be
+# accessible and belong to an agent (a revoked or expired one is counted, as
+# the controller refuses it); without such a token, the agent's Warden session
+# from the signed and encrypted session cookie (which the controller accepts
+# only with a CSRF token). Session cookies are not trusted on the anonymous
+# upload paths, which have no CSRF check. Auth0 sign-ins are always counted.
+module AgentUploadExemption
+  AGENT_GRAPHQL_PATH = %r{\A/+graphql(?:\.[^/.?]+)?/*\z}
+
+  module_function
+
+  def agent?(req)
+    return false unless AGENT_GRAPHQL_PATH.match?(req.path_info)
+    return false if Chaskiq::Config.get("AUTH0_ENABLED") == "true"
+
+    access_token = bearer_token(req)
+    return agent_token?(access_token) if access_token
+
+    session_agent?(req)
+  rescue StandardError
+    false
+  end
+
+  def bearer_token(req)
+    request = ActionDispatch::Request.new(req.env)
+    token = Doorkeeper::OAuth::Token.from_request(request, *Doorkeeper.config.access_token_methods)
+    Doorkeeper.config.access_token_model.by_token(token) if token.present?
+  end
+
+  def agent_token?(access_token)
+    access_token.accessible? && access_token.resource_owner_id.present? &&
+      Agent.exists?(id: access_token.resource_owner_id)
+  end
+
+  # Devise hooks may log out (throw :warden) a session they refuse.
+  def session_agent?(req)
+    warden = req.env["warden"]
+    return false unless warden
+
+    result = false
+    catch(:warden) { result = warden.authenticated?(:agent) }
+    result == true
+  end
+end
+
 Rack::Attack.throttle("direct_uploads/ip", limit: 30, period: 10.minutes) do |req|
   next unless DirectUploadThrottle.match?(req)
+  next if AgentUploadExemption.agent?(req)
 
   req.ip || req.env["REMOTE_ADDR"] || "unknown"
 end
