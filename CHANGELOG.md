@@ -12,6 +12,11 @@
   editor window that opened it, on the Chaskiq origin (`HOST`): open the
   dashboard on that address to edit tours. Upload results go only to the
   popup that asked for them.
+- `/api/graphql` (the messenger) answers a request without an `Origin`
+  header, or with a malformed one, with HTTP 422 (`not accepted origin`)
+  instead of HTTP 500 when the app has a `domain_url`. Apps without a
+  `domain_url` (or `*`) are unchanged. A `domain_url` entry without an
+  http(s) scheme no longer matches an equally schemeless `Origin` (`null`).
 
 ## 2026-12-06 — Upload limit on every direct upload path
 

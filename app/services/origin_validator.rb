@@ -27,17 +27,28 @@ class OriginValidator
   end
   alias is_valid? valid?
 
+  # A missing or malformed Origin (or domain entry) never matches: only
+  # absolute http(s) URIs with a host are compared.
   def validate_domain?(domain)
-    env_domain = Addressable::URI.parse(
-      host
-    )
-
-    app_domain = Addressable::URI.parse(domain)
+    env_site = http_site(host)
+    app_site = http_site(domain)
+    return false if env_site.nil? || app_site.nil?
 
     # for now we will check for domain
-    return false if app_domain.normalized_site != env_domain.normalized_site
-
-    true
+    app_site == env_site
   end
   alias validate_domain validate_domain?
+
+  private
+
+  def http_site(value)
+    return nil if value.blank?
+
+    uri = Addressable::URI.parse(value.to_s.strip)
+    return nil unless %w[http https].include?(uri.normalized_scheme) && uri.host.present?
+
+    uri.normalized_site
+  rescue Addressable::URI::InvalidURIError, TypeError
+    nil
+  end
 end

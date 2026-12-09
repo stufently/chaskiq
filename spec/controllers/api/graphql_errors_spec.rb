@@ -7,6 +7,8 @@ RSpec.describe Api::GraphqlController, type: :controller do
 
   before do
     request.headers["HTTP_APP"] = app_record.key
+    # The app's domain_url: a request without Origin is refused before execute.
+    request.headers["HTTP_ORIGIN"] = app_record.domain_url
   end
 
   describe "M182: rescue StandardError vs Exception" do
@@ -22,12 +24,10 @@ RSpec.describe Api::GraphqlController, type: :controller do
       stub_const("TestFatalError", fatal_class)
       allow(ChaskiqSchema).to receive(:execute).and_raise(fatal_class, "fatal_test")
 
-      post :execute, params: { query: "{ app { key } }" }, as: :json
-      json = response.parsed_body
-      if json.is_a?(Hash) && json.dig("error", "message") == "fatal_test"
-        flunk "non-StandardError was caught by controller rescue clause (mutant: rescue Exception)"
-      end
-      expect(response.status).to eq(500)
+      # Not rescued by the controller (mutant: rescue Exception would render it).
+      expect do
+        post :execute, params: { query: "{ app { key } }" }, as: :json
+      end.to raise_error(fatal_class, "fatal_test")
     end
   end
 end
