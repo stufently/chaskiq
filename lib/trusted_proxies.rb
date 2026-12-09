@@ -23,12 +23,13 @@ module TrustedProxies
       @networks = networks.freeze
     end
 
-    def ===(address)
+    def trusted?(address)
       ip = TrustedProxies.parse_address(address)
       return false unless ip
 
       @networks.any? { |network| network.family == ip.family && network.include?(ip) }
     end
+    alias === trusted?
   end
 
   module_function
@@ -61,7 +62,7 @@ module TrustedProxies
   # config.action_dispatch.trusted_proxies (nil keeps Rails' defaults).
   def configure(value)
     matcher = parse(value)
-    Rack::Request.ip_filter = ->(ip) { matcher === ip } if matcher
+    Rack::Request.ip_filter = ->(ip) { matcher.trusted?(ip) } if matcher
     matcher && [matcher]
   end
 
