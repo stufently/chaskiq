@@ -109,6 +109,35 @@ const NewStepBody = styled.div`
 
 window.__CHILD_WINDOW_HANDLE_2 = null;
 
+// Only the fields of the CreateDirectUpload mutation, for the file that
+// was actually sent with the message.
+function uploadInput(file, input) {
+  if (!(file instanceof Blob) || !input || typeof input !== 'object') {
+    return null;
+  }
+  const { filename, contentType, checksum, byteSize } = input;
+  if (
+    typeof filename !== 'string' ||
+    typeof contentType !== 'string' ||
+    typeof checksum !== 'string' ||
+    !Number.isInteger(byteSize) ||
+    byteSize !== file.size
+  ) {
+    return null;
+  }
+  return { filename, contentType, checksum, byteSize };
+}
+
+function isHttpUrl(value) {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch (_e) {
+    return false;
+  }
+}
+
 type TourManagerProps = {
   data: any;
   updateData: any;
@@ -123,45 +152,69 @@ class TourManager extends Component<TourManagerProps, TourManagerState> {
     enabledTour: false,
   };
 
+  // The tour editor talks only to the popup it opened on the tour's site:
+  // messages from any other window or origin are ignored, and replies go
+  // only to that origin.
+  tourOrigin() {
+    try {
+      const url = new URL(this.props.data.url, window.location.href);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+      return url.origin;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  // `target`: the popup that asked (an upload reply is dropped if the agent
+  // has opened another popup meanwhile).
+  postToTourWindow(message, target = window.__CHILD_WINDOW_HANDLE_2) {
+    const origin = this.tourOrigin();
+    const handle = window.__CHILD_WINDOW_HANDLE_2;
+    if (!origin || !handle || handle !== target) return;
+    handle.postMessage(message, origin);
+  }
+
+  isTourWindowMessage(e) {
+    const handle = window.__CHILD_WINDOW_HANDLE_2;
+    if (!handle || e.source !== handle) return false;
+    const origin = this.tourOrigin();
+    if (!origin || e.origin !== origin) return false;
+    return !!e.data && typeof e.data === 'object';
+  }
+
   handleMessage(e) {
+    if (!this.isTourWindowMessage(e)) return;
+
     if (e.data.type === 'ENABLE_MANAGER_TOUR') {
-      window.__CHILD_WINDOW_HANDLE_2.postMessage(
-        {
-          tour: this.props.data,
-          tourManagerEnabled: true,
-        },
-        '*'
-      );
+      this.postToTourWindow({
+        tour: this.props.data,
+        tourManagerEnabled: true,
+      });
     }
 
     if (e.data.type === 'GET_TOUR') {
-      window.__CHILD_WINDOW_HANDLE_2.postMessage(
-        {
-          type: 'GET_TOUR',
-          data: this.props.data,
-        },
-        '*'
-      );
+      this.postToTourWindow({
+        type: 'GET_TOUR',
+        data: this.props.data,
+      });
     }
 
-    if (e.data.type === 'SAVE_TOUR') {
+    if (e.data.type === 'SAVE_TOUR' && Array.isArray(e.data.steps)) {
       this.updateData(e.data.steps, () => {
-        window.__CHILD_WINDOW_HANDLE_2.postMessage(
-          {
-            type: 'GET_TOUR',
-            data: this.props.data,
-          },
-          '*'
-        );
+        this.postToTourWindow({
+          type: 'GET_TOUR',
+          data: this.props.data,
+        });
       });
     }
 
     if (e.data.type === 'UPLOAD_IMAGE') {
-      this.handleDirectUpload(e.data.file, e.data.input);
+      const input = uploadInput(e.data.file, e.data.input);
+      if (input) this.handleDirectUpload(e.data.file, input, e.source);
     }
 
-    if (e.data.type === 'URL_IMAGE') {
-      this.handleUrlUpload(e.data.file);
+    if (e.data.type === 'URL_IMAGE' && isHttpUrl(e.data.file)) {
+      this.handleUrlUpload(e.data.file, e.source);
     }
   }
 
@@ -207,7 +260,7 @@ class TourManager extends Component<TourManagerProps, TourManagerState> {
     });
   };
 
-  handleUrlUpload = (url) => {
+  handleUrlUpload = (url, target) => {
     graphql(
       CREATE_URL_UPLOAD,
       { url: url },
@@ -218,12 +271,12 @@ class TourManager extends Component<TourManagerProps, TourManagerState> {
           // imageBlock.uploadCompleted(serviceUrl)
           // this.props.uploadHandler({signedBlobId, headers, url, serviceUrl, imageBlock})
           // this.setDisabled(false)
-          window.__CHILD_WINDOW_HANDLE_2.postMessage(
+          this.postToTourWindow(
             {
               type: 'URL_UPLOAD_COMPLETED',
               data: { signedBlobId, headers, url, serviceUrl },
             },
-            '*'
+            target
           );
         },
         error: () => {},
@@ -231,19 +284,19 @@ class TourManager extends Component<TourManagerProps, TourManagerState> {
     );
   };
 
-  handleDirectUpload = (file, input) => {
+  handleDirectUpload = (file, input, target) => {
     graphql(CREATE_DIRECT_UPLOAD, input, {
       success: (data) => {
         const { signedBlobId, headers, url, serviceUrl } =
           data.createDirectUpload.directUpload;
         console.log('DRECT', signedBlobId, headers, url, serviceUrl);
         directUpload(url, JSON.parse(headers), file).then(() => {
-          window.__CHILD_WINDOW_HANDLE_2.postMessage(
+          this.postToTourWindow(
             {
               type: 'UPLOAD_COMPLETED',
               data: { signedBlobId, headers, url, serviceUrl },
             },
-            '*'
+            target
           );
 
           // this.setDisabled(false)

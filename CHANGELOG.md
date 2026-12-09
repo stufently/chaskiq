@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-09 — Tour editor messages, widget Origin, trusted proxies
+
+- The tour editor accepts `postMessage` events only from the popup it opened
+  on the tour's site and only from that site's origin (the origin of the
+  campaign URL; a popup redirected to another origin is ignored, so set the
+  final URL). Upload messages are checked (a `Blob` and the four
+  `createDirectUpload` fields matching its size; an http(s) URL), and replies
+  go to that origin instead of `*`. In the popup, the messenger switches to
+  the tour manager and takes tour data and upload results only from the
+  editor window that opened it, on the Chaskiq origin (`HOST`): open the
+  dashboard on that address to edit tours. Upload results go only to the
+  popup that asked for them.
+
 ## 2026-12-06 — Upload limit on every direct upload path
 
 - The `createDirectUpload` GraphQL mutation (`/graphql` and `/api/graphql`)

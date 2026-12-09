@@ -256,6 +256,7 @@ export default class TourManager extends Component<TourManagerProps> {
     window.addEventListener(
       'message',
       (e) => {
+        if (!this.isEditorMessage(e)) return;
         if (e.data.type === 'steps_receive') {
           console.log('EVENTO TOUR!', e);
           this.setState({
@@ -276,6 +277,14 @@ export default class TourManager extends Component<TourManagerProps> {
   }
 
   componentWillUnmount() {}
+
+  // Replies come only from the tour editor window (and origin) that enabled
+  // the tour manager, not from other frames on this page.
+  isEditorMessage = (e) => {
+    const ev = this.props.ev;
+    if (!ev || e.source !== ev.source || e.origin !== ev.origin) return false;
+    return !!e.data && typeof e.data === 'object';
+  };
 
   activatePreview = () => {
     this.setState({
@@ -361,6 +370,7 @@ export default class TourManager extends Component<TourManagerProps> {
     window.addEventListener(
       'message',
       (e) => {
+        if (!this.isEditorMessage(e)) return;
         if (e.data.type === 'UPLOAD_COMPLETED') {
           imageBlock.updateAttributes({
             url: e.data.data.serviceUrl,
@@ -385,6 +395,7 @@ export default class TourManager extends Component<TourManagerProps> {
     window.addEventListener(
       'message',
       (e) => {
+        if (!this.isEditorMessage(e)) return;
         if (e.data.type === 'URL_UPLOAD_COMPLETED') {
           imageBlock.uploadCompleted(e.data.data.serviceUrl);
         }

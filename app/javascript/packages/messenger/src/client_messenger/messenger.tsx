@@ -293,6 +293,9 @@ class Messenger extends Component<MessengerProps, MessengerState> {
     window.addEventListener(
       'message',
       (e) => {
+        // Only the Chaskiq tour editor that opened this window may switch
+        // the messenger to the tour manager.
+        if (!this.isTourEditorMessage(e)) return;
         if (e.data.tourManagerEnabled) {
           // console.log("EVENTO TOUR!", e)
           this.setState({
@@ -306,6 +309,17 @@ class Messenger extends Component<MessengerProps, MessengerState> {
 
     window.opener &&
       window.opener.postMessage({ type: 'ENABLE_MANAGER_TOUR' }, '*');
+  }
+
+  isTourEditorMessage(e) {
+    if (!window.opener || e.source !== window.opener) return false;
+    if (!e.data || typeof e.data !== 'object') return false;
+    try {
+      const editor = new URL(this.props.domain, window.location.href);
+      return e.origin === editor.origin;
+    } catch (_e) {
+      return false;
+    }
   }
 
   dispatchEvent(key, data = {}) {
