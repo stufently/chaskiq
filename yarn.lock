@@ -4144,9 +4144,9 @@ domhandler@^6.0.0:
     domelementtype "^3.0.0"
 
 domutils@^4.0.2:
-  version "4.0.2"
-  resolved "https://registry.yarnpkg.com/domutils/-/domutils-4.0.2.tgz#0c1ac1fdbe8f554a60a6f5eb143ee85630327c94"
-  integrity sha512-qI4JLRKnSzqFqr7hAlS5xQDusBCjKSEG4t4+7aNrIQMHBcsC2TGEhuyABJdYkgSewL57PNLYEiibY2iPKhKpaA==
+  version "4.1.0"
+  resolved "https://registry.yarnpkg.com/domutils/-/domutils-4.1.0.tgz#8167a9e881eb22042e433dcae18cc86b8942fb2a"
+  integrity sha512-2j2Mg7u7z5tx9Ib2er82239ScSssxVTk5xcRpjXUoohgWuroi7azJ7w7DmBaFlEUmKRX1OGHFei2aym+EO5l6g==
   dependencies:
     dom-serializer "^3.0.0"
     domelementtype "^3.0.0"

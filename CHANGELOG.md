@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 — Zip, Trix and domutils security updates
+
+- Update rubyzip to 3.9.0 (GHSA-fmhr-2h97-2qjq), action_text-trix to 2.1.20
+  (GHSA-gvfx-pgvh-w672) and domutils to 4.1.0 (CVE-2026-145164,
+  CVE-2026-145165).
+
 ## 2026-12-09 — Tour editor messages, widget Origin, trusted proxies
 
 - The tour editor accepts `postMessage` events only from the popup it opened
